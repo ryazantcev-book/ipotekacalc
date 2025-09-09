@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор ипотеки - Анализ шансов одобрения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .form-section {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 5px;
+        }
+        
+        .result-subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .status-good {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .status-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .status-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .banks-list {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .bank-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .bank-item:last-child {
+            border-bottom: none;
+        }
+        
+        .bank-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .bank-chance {
+            margin-left: auto;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .chance-high {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .chance-medium {
+            background: #fef9e7;
+            color: #f39c12;
+        }
+        
+        .chance-low {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        
+        .tips {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .tips h3 {
+            margin-bottom: 15px;
+        }
+        
+        .tips ul {
+            list-style: none;
+        }
+        
+        .tips li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .tips li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Калькулятор ипотеки</h1>
+            <p>Узнайте свои шансы на одобрение и подходящие банки</p>
+        </div>
+        
+        <div class="form-section">
+            <form id="mortgageForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Стоимость квартиры (руб.)</label>
+                        <input type="number" id="apartmentCost" placeholder="15000000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Первоначальный взнос (руб.)</label>
+                        <input type="number" id="downPayment" placeholder="3000000" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Программа ипотеки</label>
+                        <select id="mortgageProgram" required>
+                            <option value="">Выберите программу</option>
+                            <option value="family">Семейная ипотека (6%)</option>
+                            <option value="it">IT-ипотека (5%)</option>
+                            <option value="military">Военная ипотека (2.35%)</option>
+                            <option value="rural">Сельская ипотека (3%)</option>
+                            <option value="market">Рыночная ипотека (22%)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ваш ежемесячный доход (руб.)</label>
+                        <input type="number" id="monthlyIncome" placeholder="150000" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Кредитная история</label>
+                        <select id="creditHistory" required>
+                            <option value="">Выберите состояние</option>
+                            <option value="excellent">Отличная (без просрочек)</option>
+                            <option value="good">Хорошая (мелкие просрочки давно)</option>
+                            <option value="problems">Есть проблемы (просрочки, долги)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Текущие кредиты (ежемесячно)</label>
+                        <input type="number" id="currentLoans" placeholder="25000">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Какие доходы можете подтвердить?</label>
+                    <select id="incomeType" required>
+                        <option value="">Выберите тип</option>
+                        <option value="official">Официальные (2-НДФЛ, справка по форме банка)</option>
+                        <option value="ip">ИП или самозанятый</option>
+                        <option value="unofficial">Работаю неофициально</option>
+                        <option value="mixed">Смешанные доходы</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="calculate-btn">💰 Рассчитать мои шансы</button>
+            </form>
+            
+            <div id="results" class="results">
+                <div class="result-card">
+                    <div class="result-title">💸 Ежемесячный платеж</div>
+                    <div class="result-value" id="monthlyPayment">0 ₽</div>
+                    <div class="result-subtitle">включая страховку и комиссии</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title">📊 Долговая нагрузка</div>
+                    <div class="result-value" id="debtRatio">0%</div>
+                    <div class="result-subtitle">от вашего дохода</div>
+                </div>
+                
+                <div id="approvalStatus" class="status-good">
+                    Высокие шансы на одобрение!
+                </div>
+                
+                <div class="banks-list">
+                    <div class="result-title">🏛️ Рекомендуемые банки</div>
+                    <div id="banksList"></div>
+                </div>
+                
+                <div class="tips">
+                    <h3>💡 Персональные рекомендации</h3>
+                    <ul id="tipsList"></ul>
+                </div>
+                
+                <div style="text-align: center; margin-top: 25px;">
+                    <a href="https://wa.me/79811413493?text=Хочу%20консультацию%20по%20ипотеке.%20Рассчитал%20в%20калькуляторе%20-%20нужна%20помощь%20эксперта!" 
+                       target="_blank" 
+                       style="display: inline-block; background: linear-gradient(45deg, #25D366, #128C7E); color: white; text-decoration: none; padding: 16px 30px; border-radius: 50px; font-size: 18px; font-weight: 600; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); transition: all 0.3s; margin: 10px;">
+                        📞 Получить персональную консультацию в WhatsApp
+                    </a>
+                    <div style="font-size: 14px; color: #7f8c8d; margin-top: 15px;">
+                        ⚡ Отвечаю в течение 10 минут • Консультация бесплатная
+                    </div>
+                    <div style="font-size: 13px; color: #95a5a6; margin-top: 10px;">
+                        📱 Telegram: <a href="https://t.me/ryazan_aa" target="_blank" style="color: #3498db; text-decoration: none;">@ryazan_aa</a> • Больше полезных материалов
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mortgageRates = {
+            family: 6,
+            it: 5,
+            military: 2.35,
+            rural: 3,
+            market: 22
+        };
+
+        const banks = {
+            official: [
+                { name: 'Сбербанк', programs: ['family', 'it', 'military', 'market'] },
+                { name: 'ВТБ', programs: ['family', 'it', 'rural', 'market'] },
+                { name: 'Альфа-Банк', programs: ['family', 'market'] },
+                { name: 'Газпромбанк', programs: ['family', 'military', 'market'] },
+                { name: 'Россельхозбанк', programs: ['family', 'rural', 'market'] }
+            ],
+            ip: [
+                { name: 'Альфа-Банк', programs: ['family', 'market'] },
+                { name: 'Тинькофф', programs: ['market'] },
+                { name: 'Райффайзенбанк', programs: ['family', 'market'] },
+                { name: 'Открытие', programs: ['market'] }
+            ],
+            unofficial: [
+                { name: 'Тинькофф', programs: ['market'] },
+                { name: 'Альфа-Банк', programs: ['market'] },
+                { name: 'МТС Банк', programs: ['market'] }
+            ],
+            mixed: [
+                { name: 'Сбербанк', programs: ['family', 'market'] },
+                { name: 'ВТБ', programs: ['family', 'market'] },
+                { name: 'Альфа-Банк', programs: ['family', 'market'] },
+                { name: 'Тинькофф', programs: ['market'] }
+            ]
+        };
+
+        function calculateMonthlyPayment(loanAmount, rate, years = 30) {
+            const monthlyRate = rate / 100 / 12;
+            const numberOfPayments = years * 12;
+            
+            if (rate === 0) {
+                return loanAmount / numberOfPayments;
+            }
+            
+            const payment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / 
+                           (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+            return Math.round(payment);
+        }
+
+        function getApprovalChance(debtRatio, creditHistory) {
+            if (creditHistory === 'problems') {
+                return 'low';
+            }
+            
+            if (debtRatio <= 30) {
+                return 'high';
+            } else if (debtRatio <= 50) {
+                return creditHistory === 'excellent' ? 'high' : 'medium';
+            } else {
+                return 'low';
+            }
+        }
+
+        function generateTips(data, debtRatio, approvalChance) {
+            const tips = [];
+            
+            if (debtRatio > 50) {
+                tips.push('Рассмотрите возможность привлечения созаемщиков для снижения долговой нагрузки');
+            }
+            
+            if (data.incomeType === 'unofficial') {
+                tips.push('Попробуйте оформить самозанятость для улучшения документооборота');
+            }
+            
+            if (data.creditHistory === 'problems') {
+                tips.push('Рекомендуется сначала решить проблемы с кредитной историей');
+            }
+            
+            if (approvalChance === 'low') {
+                tips.push('Рассмотрите квартиры в Ленинградской области - цены на 30-40% ниже');
+            }
+            
+            tips.push('Подавайте заявки в несколько банков одновременно');
+            tips.push('Соберите справки о всех дополнительных доходах');
+            
+            return tips;
+        }
+
+        document.getElementById('mortgageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const data = {
+                apartmentCost: parseInt(document.getElementById('apartmentCost').value),
+                downPayment: parseInt(document.getElementById('downPayment').value),
+                mortgageProgram: document.getElementById('mortgageProgram').value,
+                monthlyIncome: parseInt(document.getElementById('monthlyIncome').value),
+                creditHistory: document.getElementById('creditHistory').value,
+                currentLoans: parseInt(document.getElementById('currentLoans').value) || 0,
+                incomeType: document.getElementById('incomeType').value
+            };
+            
+            // Расчеты
+            const loanAmount = data.apartmentCost - data.downPayment;
+            const rate = mortgageRates[data.mortgageProgram];
+            const monthlyPayment = calculateMonthlyPayment(loanAmount, rate);
+            const totalPayments = monthlyPayment + data.currentLoans;
+            const debtRatio = Math.round((totalPayments / data.monthlyIncome) * 100);
+            const approvalChance = getApprovalChance(debtRatio, data.creditHistory);
+            
+            // Отображение результатов
+            document.getElementById('monthlyPayment').textContent = monthlyPayment.toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('debtRatio').textContent = debtRatio + '%';
+            
+            // Статус одобрения
+            const statusElement = document.getElementById('approvalStatus');
+            if (approvalChance === 'high') {
+                statusElement.className = 'status-good';
+                statusElement.textContent = '✅ Высокие шансы на одобрение!';
+            } else if (approvalChance === 'medium') {
+                statusElement.className = 'status-warning';
+                statusElement.textContent = '⚠️ Средние шансы. Нужно рассматривать индивидуально';
+            } else {
+                statusElement.className = 'status-danger';
+                statusElement.textContent = '❌ Низкие шансы. Нужны дополнительные меры';
+            }
+            
+            // Список банков
+            const banksListElement = document.getElementById('banksList');
+            const availableBanks = banks[data.incomeType] || banks['official'];
+            const suitableBanks = availableBanks.filter(bank => 
+                bank.programs.includes(data.mortgageProgram)
+            );
+            
+            banksListElement.innerHTML = '';
+            suitableBanks.forEach(bank => {
+                const bankElement = document.createElement('div');
+                bankElement.className = 'bank-item';
+                
+                const chanceClass = approvalChance === 'high' ? 'chance-high' : 
+                                  approvalChance === 'medium' ? 'chance-medium' : 'chance-low';
+                
+                const chanceText = approvalChance === 'high' ? 'Высокая' : 
+                                 approvalChance === 'medium' ? 'Средняя' : 'Низкая';
+                
+                bankElement.innerHTML = `
+                    <span class="bank-name">${bank.name}</span>
+                    <span class="bank-chance ${chanceClass}">${chanceText}</span>
+                `;
+                banksListElement.appendChild(bankElement);
+            });
+            
+            // Советы
+            const tips = generateTips(data, debtRatio, approvalChance);
+            const tipsListElement = document.getElementById('tipsList');
+            tipsListElement.innerHTML = '';
+            tips.forEach(tip => {
+                const tipElement = document.createElement('li');
+                tipElement.textContent = tip;
+                tipsListElement.appendChild(tipElement);
+            });
+            
+            // Показываем результаты
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
